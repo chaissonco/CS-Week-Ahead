@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Week-Ahead Planner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f0f4f8; /* A light blue-gray background */
+        }
+        /* Custom styles for priority indicators */
+        .priority-1 { background-color: #ef4444; color: white; } /* Red */
+        .priority-2 { background-color: #f97316; color: white; } /* Orange */
+        .priority-3 { background-color: #eab308; color: white; } /* Yellow */
+        .priority-4 { background-color: #22c55e; color: white; } /* Green */
+    </style>
+</head>
+<body class="bg-gray-100 p-4 sm:p-8">
+    <div class="max-w-7xl mx-auto bg-white rounded-3xl shadow-2xl p-6 sm:p-10 border border-gray-200">
+        <h1 class="text-3xl sm:text-4xl font-bold text-center mb-8 text-gray-800">Team Week-Ahead Planner</h1>
+
+        <!-- User ID Section for Collaboration -->
+        <div class="bg-gray-200 p-4 rounded-xl mb-6 text-sm text-gray-700 font-medium flex flex-col sm:flex-row items-center justify-between">
+            <span class="mb-2 sm:mb-0">Your User ID: <span id="user-id" class="font-bold text-gray-900 break-all">...loading...</span></span>
+            <button id="copy-user-id-btn" class="bg-gray-500 text-white font-semibold py-1 px-3 rounded-lg hover:bg-gray-600 transition-colors">Copy ID</button>
+        </div>
+
+        <!-- Utility Buttons -->
+        <div class="flex justify-center mb-6">
+            <button id="clear-data-btn" class="bg-red-500 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all duration-200">
+                Clear All Data
+            </button>
+        </div>
+        
+        <!-- OOO Tracker Section -->
+        <div class="bg-purple-50 p-6 rounded-2xl shadow-inner mb-8">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">OOO Tracker</h2>
+            <!-- Input Row -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <select id="ooo-owner-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <option value="" disabled selected>Select Owner</option>
+                </select>
+                <input type="text" id="ooo-duration-input" placeholder="OOO Duration" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <input type="text" id="ooo-coverage-input" placeholder="Coverage" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <input type="text" id="ooo-doc-input" placeholder="Coverage Doc" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+            </div>
+            <button id="add-ooo-btn" class="w-full bg-purple-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                Add OOO Entry
+            </button>
+            <!-- Display Grid Header -->
+            <div class="hidden md:grid grid-cols-4 text-sm font-semibold text-gray-500 mt-6 pb-2 border-b-2 border-gray-300 gap-4">
+                <span>Owner</span>
+                <span>OOO Duration</span>
+                <span>Coverage</span>
+                <span>Coverage Doc</span>
+            </div>
+            <!-- OOO List -->
+            <ul id="ooo-list" class="space-y-4 mt-4">
+                <!-- OOO entries will be rendered here -->
+            </ul>
+        </div>
+
+        <!-- Key Weekly Meetings Section -->
+        <div class="bg-blue-50 p-6 rounded-2xl shadow-inner mb-8">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Key Weekly Meetings</h2>
+            <!-- Input Row -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <select id="meeting-owner-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="" disabled selected>Select Owner</option>
+                </select>
+                <input type="text" id="meeting-name-input" placeholder="Meeting Name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="date" id="meeting-date-input" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="meeting-notes-input" placeholder="Notes" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <button id="add-meeting-btn" class="w-full bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                Add Meeting
+            </button>
+            <!-- Display Grid Header -->
+            <div class="hidden md:grid grid-cols-[1fr_1fr_0.8fr_1.5fr] text-sm font-semibold text-gray-500 mt-6 pb-2 border-b-2 border-gray-300 gap-4">
+                <span>Meeting Owner</span>
+                <span>Meeting Name</span>
+                <span>Date</span>
+                <span>Notes</span>
+            </div>
+            <!-- Meeting List -->
+            <ul id="meetings-list" class="space-y-4 mt-4">
+                <!-- Meetings will be rendered here -->
+            </ul>
+        </div>
+
+        <!-- Account Topics Section -->
+        <div class="bg-teal-50 p-6 rounded-2xl shadow-inner mb-8">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Account Topics</h2>
+            <!-- Input Row -->
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+                <input type="text" id="topic-subject-input" placeholder="Subject" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <select id="topic-owner-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="" disabled selected>Select Owner</option>
+                </select>
+                <input type="text" id="topic-dependents-input" placeholder="Dependents" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <input type="text" id="topic-action-input" placeholder="Action Required?" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <input type="text" id="topic-next-steps-input" placeholder="Next Steps" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+            </div>
+            <button id="add-topic-btn" class="w-full bg-teal-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                Add Account Topic
+            </button>
+            <!-- Display Grid Header -->
+            <div class="hidden md:grid grid-cols-5 text-sm font-semibold text-gray-500 mt-6 pb-2 border-b-2 border-gray-300 gap-4">
+                <span>Subject</span>
+                <span>Owner</span>
+                <span>Dependents</span>
+                <span>Action Required?</span>
+                <span>Next Steps</span>
+            </div>
+            <!-- Account Topics List -->
+            <ul id="topics-list" class="space-y-4 mt-4">
+                <!-- Account topics will be rendered here -->
+            </ul>
+        </div>
+
+        <!-- Hot Sheet Section -->
+        <div class="bg-orange-50 p-6 rounded-2xl shadow-inner">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Hot Sheet</h2>
+            <!-- Input Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                <input type="text" id="hot-job-input" placeholder="Job #" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <input type="text" id="hot-project-input" placeholder="Project Name" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select id="hot-owner-select" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="" disabled selected>Select Owner</option>
+                </select>
+                <input type="text" id="hot-dependents-input" placeholder="Dependents" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <select id="hot-priority-select" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="" disabled selected>Select Priority</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+                <input type="text" id="hot-client-input" placeholder="Client" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <input type="date" id="hot-key-dates-input" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <input type="text" id="hot-notes-input" placeholder="Notes" class="col-span-1 sm:col-span-2 md:col-span-4 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+            </div>
+            <button id="add-hot-btn" class="w-full bg-orange-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                Add Hot Sheet Item
+            </button>
+            <!-- Display Grid Header -->
+            <div class="hidden md:grid grid-cols-[0.5fr_1fr_0.8fr_0.8fr_0.4fr_1fr_0.8fr_1.5fr] text-sm font-semibold text-gray-500 mt-6 pb-2 border-b-2 border-gray-300 gap-4">
+                <span>Job #</span>
+                <span>Project Name</span>
+                <span>Owner</span>
+                <span>Dep.</span>
+                <span>Prio.</span>
+                <span>Client</span>
+                <span>Key Dates</span>
+                <span>Notes</span>
+            </div>
+            <!-- Hot Sheet List -->
+            <ul id="hot-sheet-list" class="space-y-4 mt-4">
+                <!-- Hot Sheet items will be rendered here -->
+            </ul>
+        </div>
+
+        <!-- Confirmation/Error Message -->
+        <div id="message-box" class="fixed inset-0 flex items-center justify-center p-4 z-50 hidden">
+            <div class="bg-black bg-opacity-50 absolute inset-0"></div>
+            <div class="bg-white rounded-lg p-6 shadow-xl max-w-sm w-full relative z-10 text-center">
+                <p id="message-text" class="text-lg font-semibold mb-4"></p>
+                <button id="close-message-btn" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global variables provided by the Canvas environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        let userId;
+        let db;
+
+        // List of team members
+        const teamMembers = ["Meredith Nelson", "Julia Nixon", "Meredith Vaughn", "Tori Majeski", "Bethany Zimmermann", "Rachel Alvarado", "Marilyn Koontz", "Collin Chaisson", "Patrick Jagielski", "Kathy Mooney"];
+
+        // Get DOM elements for each section
+        const userIdSpan = document.getElementById('user-id');
+        const copyUserIdBtn = document.getElementById('copy-user-id-btn');
+        const clearDataBtn = document.getElementById('clear-data-btn');
+        const meetingsList = document.getElementById('meetings-list');
+        const oooList = document.getElementById('ooo-list');
+        const topicsList = document.getElementById('topics-list');
+        const hotSheetList = document.getElementById('hot-sheet-list');
+
+        const meetingOwnerSelect = document.getElementById('meeting-owner-select');
+        const oooOwnerSelect = document.getElementById('ooo-owner-select');
+        const oooDurationInput = document.getElementById('ooo-duration-input');
+        const topicOwnerSelect = document.getElementById('topic-owner-select');
+        const hotOwnerSelect = document.getElementById('hot-owner-select');
+        
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+        const closeMessageBtn = document.getElementById('close-message-btn');
+
+        // Initial data structure
+        let plannerData = {
+            keyWeeklyMeetings: [],
+            oooTracker: [],
+            accountTopics: [],
+            hotSheet: []
+        };
+
+        // --- Helper Functions ---
+
+        /**
+         * Populates the owner dropdown menus with the list of team members.
+         */
+        function populateOwnerDropdowns() {
+            [meetingOwnerSelect, oooOwnerSelect, topicOwnerSelect, hotOwnerSelect].forEach(selectEl => {
+                selectEl.innerHTML = '<option value="" disabled selected>Select Owner</option>';
+                teamMembers.forEach(member => {
+                    const option = document.createElement('option');
+                    option.value = member;
+                    option.textContent = member;
+                    selectEl.appendChild(option);
+                });
+            });
+        }
+        
+        /**
+         * Shows a message box with the given text.
+         * @param {string} message The message to display.
+         */
+        function showMessage(message) {
+            messageText.textContent = message;
+            messageBox.classList.remove('hidden');
+        }
+
+        /**
+         * Hides the message box.
+         */
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        /**
+         * Renders all sections of the planner from the global plannerData object.
+         */
+        function renderAll() {
+            renderMeetings();
+            renderOOO();
+            renderAccountTopics();
+            renderHotSheet();
+        }
+
+        /**
+         * Updates the Firestore document with the current plannerData.
+         */
+        async function updateDatabase() {
+            if (db) {
+                // Fixed document path to be a valid collection/document structure
+                const docRef = doc(db, 'artifacts', appId, 'public_planners', 'main_planner');
+                try {
+                    await setDoc(docRef, plannerData, { merge: false });
+                } catch (e) {
+                    console.error("Error writing document: ", e);
+                    showMessage("Error saving data. Please check your connection.");
+                }
+            }
+        }
+
+        /**
+         * Renders the Key Weekly Meetings list.
+         */
+        function renderMeetings() {
+            meetingsList.innerHTML = '';
+            plannerData.keyWeeklyMeetings.forEach((meeting, index) => {
+                const li = document.createElement('li');
+                li.className = 'grid grid-cols-1 md:grid-cols-[1fr_1fr_0.8fr_1.5fr] items-center p-3 rounded-lg bg-white shadow-sm border border-gray-300 gap-4';
+                li.innerHTML = `
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Owner:</span>
+                        <span class="text-sm text-gray-800">${meeting.owner}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Meeting Name:</span>
+                        <span class="text-sm text-gray-800">${meeting.name}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Date:</span>
+                        <span class="text-sm text-gray-800">${meeting.date}</span>
+                    </div>
+                    <div class="flex flex-col md:block relative">
+                        <span class="md:hidden font-semibold">Notes:</span>
+                        <span class="text-sm text-gray-800">${meeting.notes}</span>
+                        <button class="delete-btn absolute top-1 right-1 md:static md:ml-auto w-6 h-6 flex items-center justify-center" data-section="keyWeeklyMeetings" data-index="${index}">
+                            <svg class="w-5 h-5 text-gray-400 hover:text-red-500 transition-colors" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm6 0a1 1 0 11-2 0v6a1 1 0 112 0V8z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                meetingsList.appendChild(li);
+            });
+        }
+
+        /**
+         * Renders the OOO Tracker list.
+         */
+        function renderOOO() {
+            oooList.innerHTML = '';
+            plannerData.oooTracker.forEach((ooo, index) => {
+                const li = document.createElement('li');
+                li.className = 'grid grid-cols-1 md:grid-cols-4 items-center p-3 rounded-lg bg-white shadow-sm border border-gray-300 gap-4';
+                li.innerHTML = `
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Owner:</span>
+                        <span class="text-sm text-gray-800">${ooo.owner}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Duration:</span>
+                        <span class="text-sm text-gray-800">${ooo.duration}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Coverage:</span>
+                        <span class="text-sm text-gray-800">${ooo.coverage}</span>
+                    </div>
+                    <div class="flex flex-col md:block relative">
+                        <span class="md:hidden font-semibold">Doc:</span>
+                        <span class="text-sm text-gray-800">${ooo.doc}</span>
+                        <button class="delete-btn absolute top-1 right-1 md:static md:ml-auto w-6 h-6 flex items-center justify-center" data-section="oooTracker" data-index="${index}">
+                            <svg class="w-5 h-5 text-gray-400 hover:text-red-500 transition-colors" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm6 0a1 1 0 11-2 0v6a1 1 0 112 0V8z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                oooList.appendChild(li);
+            });
+        }
+
+        /**
+         * Renders the Account Topics list.
+         */
+        function renderAccountTopics() {
+            topicsList.innerHTML = '';
+            plannerData.accountTopics.forEach((topic, index) => {
+                const li = document.createElement('li');
+                li.className = 'grid grid-cols-1 md:grid-cols-5 items-center p-3 rounded-lg bg-white shadow-sm border border-gray-300 gap-4';
+                li.innerHTML = `
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Subject:</span>
+                        <span class="text-sm text-gray-800">${topic.subject}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Owner:</span>
+                        <span class="text-sm text-gray-800">${topic.owner}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Dependents:</span>
+                        <span class="text-sm text-gray-800">${topic.dependents}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Action?:</span>
+                        <span class="text-sm text-gray-800">${topic.action}</span>
+                    </div>
+                    <div class="flex flex-col md:block relative">
+                        <span class="md:hidden font-semibold">Next Steps:</span>
+                        <span class="text-sm text-gray-800">${topic.nextSteps}</span>
+                        <button class="delete-btn absolute top-1 right-1 md:static md:ml-auto w-6 h-6 flex items-center justify-center" data-section="accountTopics" data-index="${index}">
+                            <svg class="w-5 h-5 text-gray-400 hover:text-red-500 transition-colors" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm6 0a1 1 0 11-2 0v6a1 1 0 112 0V8z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                topicsList.appendChild(li);
+            });
+        }
+
+        /**
+         * Renders the Hot Sheet list.
+         */
+        function renderHotSheet() {
+            hotSheetList.innerHTML = '';
+            plannerData.hotSheet.forEach((hotItem, index) => {
+                const priorityClass = hotItem.priority ? `priority-${hotItem.priority}` : 'bg-gray-400';
+                const li = document.createElement('li');
+                li.className = 'grid grid-cols-1 md:grid-cols-[0.5fr_1fr_0.8fr_0.8fr_0.4fr_1fr_0.8fr_1.5fr] items-center p-3 rounded-lg bg-white shadow-sm border border-gray-300 gap-4';
+                li.innerHTML = `
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Job #:</span>
+                        <span class="text-sm text-gray-800">${hotItem.job}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Project:</span>
+                        <span class="text-sm text-gray-800">${hotItem.project}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Owner:</span>
+                        <span class="text-sm text-gray-800">${hotItem.owner}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Dep.:</span>
+                        <span class="text-sm text-gray-800">${hotItem.dependents}</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="md:hidden font-semibold">Prio.:</span>
+                        <span class="w-6 h-6 flex items-center justify-center text-xs font-bold rounded-full ${priorityClass}">${hotItem.priority}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Client:</span>
+                        <span class="text-sm text-gray-800">${hotItem.client}</span>
+                    </div>
+                    <div class="flex flex-col md:block">
+                        <span class="md:hidden font-semibold">Dates:</span>
+                        <span class="text-sm text-gray-800">${hotItem.keyDates}</span>
+                    </div>
+                    <div class="flex flex-col md:block relative">
+                        <span class="md:hidden font-semibold">Notes:</span>
+                        <span class="text-sm text-gray-800">${hotItem.notes}</span>
+                        <button class="delete-btn absolute top-1 right-1 md:static md:ml-auto w-6 h-6 flex items-center justify-center" data-section="hotSheet" data-index="${index}">
+                            <svg class="w-5 h-5 text-gray-400 hover:text-red-500 transition-colors" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm6 0a1 1 0 11-2 0v6a1 1 0 112 0V8z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                hotSheetList.appendChild(li);
+            });
+        }
+
+        // --- Event Listeners ---
+        document.getElementById('add-meeting-btn').addEventListener('click', () => {
+            const owner = document.getElementById('meeting-owner-select').value;
+            const name = document.getElementById('meeting-name-input').value.trim();
+            const date = document.getElementById('meeting-date-input').value.trim();
+            const notes = document.getElementById('meeting-notes-input').value.trim();
+            if (!owner || !name || !date) { showMessage('Please fill in required fields for Meetings.'); return; }
+            plannerData.keyWeeklyMeetings.push({ owner, name, date, notes });
+            updateDatabase();
+            document.getElementById('meeting-owner-select').value = '';
+            document.getElementById('meeting-name-input').value = '';
+            document.getElementById('meeting-date-input').value = '';
+            document.getElementById('meeting-notes-input').value = '';
+        });
+
+        document.getElementById('add-ooo-btn').addEventListener('click', () => {
+            const owner = document.getElementById('ooo-owner-select').value;
+            const duration = document.getElementById('ooo-duration-input').value.trim();
+            const coverage = document.getElementById('ooo-coverage-input').value.trim();
+            const doc = document.getElementById('ooo-doc-input').value.trim();
+            if (!owner || !duration) { showMessage('Please fill in required fields for OOO Tracker.'); return; }
+            plannerData.oooTracker.push({ owner, duration, coverage, doc });
+            updateDatabase();
+            oooOwnerSelect.value = '';
+            document.getElementById('ooo-duration-input').value = '';
+            document.getElementById('ooo-coverage-input').value = '';
+            document.getElementById('ooo-doc-input').value = '';
+        });
+
+        document.getElementById('add-topic-btn').addEventListener('click', () => {
+            const subject = document.getElementById('topic-subject-input').value.trim();
+            const owner = document.getElementById('topic-owner-select').value;
+            const dependents = document.getElementById('topic-dependents-input').value.trim();
+            const action = document.getElementById('topic-action-input').value.trim();
+            const nextSteps = document.getElementById('topic-next-steps-input').value.trim();
+            if (!subject || !owner) { showMessage('Please fill in required fields for Account Topic.'); return; }
+            plannerData.accountTopics.push({ subject, owner, dependents, action, nextSteps });
+            updateDatabase();
+            document.getElementById('topic-subject-input').value = '';
+            topicOwnerSelect.value = '';
+            document.getElementById('topic-dependents-input').value = '';
+            document.getElementById('topic-action-input').value = '';
+            document.getElementById('topic-next-steps-input').value = '';
+        });
+
+        document.getElementById('add-hot-btn').addEventListener('click', () => {
+            const job = document.getElementById('hot-job-input').value.trim();
+            const project = document.getElementById('hot-project-input').value.trim();
+            const owner = document.getElementById('hot-owner-select').value;
+            const dependents = document.getElementById('hot-dependents-input').value.trim();
+            const priority = document.getElementById('hot-priority-select').value;
+            const client = document.getElementById('hot-client-input').value.trim();
+            const keyDates = document.getElementById('hot-key-dates-input').value.trim();
+            const notes = document.getElementById('hot-notes-input').value.trim();
+            if (!job || !project || !owner) { showMessage('Job #, Project Name, and Owner are required for Hot Sheet.'); return; }
+            plannerData.hotSheet.push({ job, project, owner, dependents, priority, client, keyDates, notes });
+            updateDatabase();
+            document.getElementById('hot-job-input').value = '';
+            document.getElementById('hot-project-input').value = '';
+            hotOwnerSelect.value = '';
+            document.getElementById('hot-dependents-input').value = '';
+            document.getElementById('hot-client-input').value = '';
+            document.getElementById('hot-key-dates-input').value = '';
+            document.getElementById('hot-notes-input').value = '';
+        });
+
+        closeMessageBtn.addEventListener('click', hideMessage);
+
+        clearDataBtn.addEventListener('click', async () => {
+            if (confirm('Are you sure you want to clear all planner data? This action cannot be undone.')) {
+                if (db) {
+                    const docRef = doc(db, 'artifacts', appId, 'public_planners', 'main_planner');
+                    try {
+                        await deleteDoc(docRef);
+                        plannerData = { keyWeeklyMeetings: [], oooTracker: [], accountTopics: [], hotSheet: [] };
+                        renderAll();
+                        showMessage('All planner data has been cleared.');
+                    } catch (e) {
+                        console.error("Error clearing data: ", e);
+                        showMessage("Error clearing data. Please try again.");
+                    }
+                }
+            }
+        });
+
+        document.body.addEventListener('click', (e) => {
+            const deleteBtn = e.target.closest('.delete-btn');
+            if (deleteBtn) {
+                const section = deleteBtn.dataset.section;
+                const index = parseInt(deleteBtn.dataset.index);
+                if (section && plannerData[section]) {
+                    plannerData[section].splice(index, 1);
+                    updateDatabase();
+                }
+            }
+        });
+
+        copyUserIdBtn.addEventListener('click', () => {
+            const userIdText = userIdSpan.textContent;
+            // Use a workaround for navigator.clipboard API which may be restricted
+            const tempInput = document.createElement('input');
+            tempInput.value = userIdText;
+            document.body.appendChild(tempInput);
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showMessage('User ID copied to clipboard!');
+        });
+
+        // --- Initialization ---
+        window.onload = async function() {
+            populateOwnerDropdowns();
+
+            // Initialize Firebase
+            if (Object.keys(firebaseConfig).length > 0) {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                const auth = getAuth(app);
+                
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken).catch((error) => {
+                        console.error("Custom token sign-in failed:", error);
+                        signInAnonymously(auth);
+                    });
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        userIdSpan.textContent = userId;
+                        // Fixed document path to be a valid collection/document structure
+                        const docRef = doc(db, 'artifacts', appId, 'public_planners', 'main_planner');
+                        
+                        // Set up real-time listener for the planner data
+                        onSnapshot(docRef, (docSnap) => {
+                            if (docSnap.exists()) {
+                                plannerData = docSnap.data();
+                            } else {
+                                // If the document doesn't exist, create an empty one
+                                updateDatabase();
+                            }
+                            renderAll();
+                        }, (error) => {
+                            console.error("Firestore snapshot listener failed: ", error);
+                            showMessage("Error listening for real-time updates. Please refresh.");
+                        });
+
+                    } else {
+                        userIdSpan.textContent = "Not signed in";
+                    }
+                });
+            } else {
+                showMessage("Firebase is not configured. Real-time collaboration is disabled.");
+                console.error("Firebase config is missing.");
+            }
+        };
+    </script>
+</body>
+</html>
